@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Back to Pocket</title>
+<style>
+  :root { --bg: #ffffff; --text: #111111; --muted: #5c5c5c; --accent: #3a5a00; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0a0a0a; --text: #f2f2f2; --muted: #a3a3a3; --accent: #ccff00; } }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 22rem; padding: 24px 16px; text-align: center; }
+  p { color: var(--muted); }
+  a { color: var(--accent); font-weight: 600; display: inline-block; min-height: 44px; line-height: 44px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Back to Pocket</h1>
+  <p id="msg">Taking you back to the app to finish signing in to Angel One.</p>
+  <a id="open" href="pocket://auth/angel">Open Pocket</a>
+</main>
+<script>
+  // Angel One's login sends the person here (the redirect URL registered for the SmartAPI app) with
+  // auth_token, feed_token and state. This page passes them on to the app and keeps nothing.
+  // The web build puts its origin in the state ("nonce.<origin>"); only these origins are allowed.
+  (function () {
+    var ALLOWED = ['http://localhost:8081', 'https://pocketsecurities.com', 'https://app.pocketsecurities.com'];
+    var q = location.search.replace(/^\?/, '');
+    var p = new URLSearchParams(q);
+    if (!p.get('auth_token')) {
+      document.getElementById('msg').textContent = 'Angel One did not send a login. Go back to Pocket and try again.';
+      return;
+    }
+    var state = p.get('state') || '';
+    var dot = state.indexOf('.');
+    var origin = dot > 0 ? decodeURIComponent(state.slice(dot + 1)) : '';
+    var to = ALLOWED.indexOf(origin) >= 0 ? origin + '/auth/angel?' + q : 'pocket://auth/angel?' + q;
+    document.getElementById('open').href = to;
+    history.replaceState(null, '', location.pathname); // tokens out of the address bar and history
+    location.replace(to);
+  })();
+</script>
+</body>
+</html>
