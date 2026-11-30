@@ -34,7 +34,8 @@
     }
     var state = p.get('state') || '';
     var dot = state.indexOf('.');
-    var origin = dot > 0 ? decodeURIComponent(state.slice(dot + 1)) : '';
+    var origin = '';
+    try { if (dot > 0) { var b = state.slice(dot + 1).replace(/-/g, '+').replace(/_/g, '/'); origin = atob(b + '==='.slice((b.length + 3) % 4)); } } catch (e) { origin = ''; }
     var to = ALLOWED.indexOf(origin) >= 0 ? origin + '/auth/angel?' + q : 'pocket://auth/angel?' + q;
     document.getElementById('open').href = to;
     history.replaceState(null, '', location.pathname); // tokens out of the address bar and history
